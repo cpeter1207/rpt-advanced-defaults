@@ -9,6 +9,7 @@ dpkg --validate-version "$version"
 python3 -B validate.py defaults/factory-defaults-v1.json
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
+chmod 0755 "$stage"
 install -d "$stage/DEBIAN" "$out"
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: rpt-advanced-defaults

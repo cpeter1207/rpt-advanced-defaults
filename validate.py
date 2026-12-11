@@ -15,7 +15,7 @@ SITE = {
     "peer-audio",
     "telemetry-settings",
 }
-PORT = {"radio", "rx-signaling", "tx-signaling"}
+PORT = {"radio", "rx-audio", "tx-audio", "rx-signaling", "tx-signaling"}
 
 
 def unique_object(pairs):
@@ -36,16 +36,26 @@ def section_objects(value, allowed):
 
 def valid(value):
     if not isinstance(value, dict) or value.keys() != {
-        "site", "port", "new_identifier_interval_ms", "courtesy_tones",
+        "site", "port", "new_identifier_interval_ms", "courtesy_tones", "station_identifier",
     }:
         return False
     profiles = value["port"]
     tones = value["courtesy_tones"]
     interval = value["new_identifier_interval_ms"]
+    station = value["station_identifier"]
     return (
-        section_objects(value["site"], SITE)
+        isinstance(station, dict)
+        and station.keys() == {"identifier", "morse_message"}
+        and isinstance(station["identifier"], dict)
+        and isinstance(station["identifier"].get("content"), str)
+        and bool(station["identifier"]["content"])
+        and isinstance(station["morse_message"], dict)
+        and isinstance(station["morse_message"].get("morse"), dict)
+        and isinstance(station["morse_message"]["morse"].get("text"), str)
+        and bool(station["morse_message"]["morse"]["text"])
+        and section_objects(value["site"], SITE)
         and isinstance(profiles, dict)
-        and profiles.keys() == {"simplex", "repeater", "sa818-simplex"}
+        and profiles.keys() == {"simplex", "repeater", "sa818-simplex", "usb-simplex", "usb-repeater"}
         and all(section_objects(fields, PORT) for fields in profiles.values())
         and type(interval) is int
         and 0 < interval <= 4_294_967_295

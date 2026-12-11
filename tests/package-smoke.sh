@@ -13,6 +13,7 @@ package=$work/rpt-advanced-defaults_1.0.0-1_all.deb
 test "$(dpkg-deb -f "$package" Package)" = rpt-advanced-defaults
 test "$(dpkg-deb -f "$package" Architecture)" = all
 test "$(dpkg-deb -f "$package" Version)" = 1.0.0-1
+test "$(dpkg-deb --fsys-tarfile "$package" | tar -tvf - ./ | sed -n '1{s/ .*//;p}')" = drwxr-xr-x
 mkdir -p "$work/root/var/lib/dpkg" "$work/root/var/lib/rpt-advanced"
 : > "$work/root/var/lib/dpkg/status"
 printf 'site data must be preserved\n' > "$work/root/var/lib/rpt-advanced/operator-data"
